@@ -4,6 +4,7 @@ import { maskMobile } from '../logic';
 import { useApp } from '../store';
 import { toast } from '../ui/feedback';
 import { Btn, Card, Chips, Field, Icon, Txt, View } from '../ui/kit';
+import { useWide } from '../ui/responsive';
 import { useColors } from '../ui/theme';
 
 type Step = 'mobile' | 'otp' | 'profile';
@@ -11,6 +12,7 @@ const ALL = [...ROLES, ...STAFF];
 
 export default function Login() {
   const c = useColors();
+  const wide = useWide();
   const { requestOtp, verifyOtp, createAccount, otp } = useApp();
   const [step, setStep] = useState<Step>(otp ? 'otp' : 'mobile');
   const [mobile, setMobile] = useState(otp?.mobile ?? '');
@@ -46,14 +48,14 @@ export default function Login() {
   };
 
   return (
-    <View style={{ paddingBottom: 40 }}>
-      <View style={{ background: c.br, padding: '28px 20px', gap: 10 }}>
+    <View style={wide ? { flexDirection: 'row', minHeight: '100dvh' } : { paddingBottom: 40 }}>
+      <View style={wide ? { background: c.br, padding: 56, gap: 14, justifyContent: 'center', width: '42%', position: 'sticky', top: 0, height: '100dvh' } : { background: c.br, padding: '28px 20px', gap: 10 }}>
         <img src="/icon.png" alt="" width={64} height={64} style={{ borderRadius: 16, background: '#fff' }} />
         <Txt size={34} w={800} color="#fff">eVaahan</Txt>
         <Txt color="#ffffffdd">Every vehicle need in one app: wallet, service, parts, FASTag, roadside help and more.</Txt>
       </View>
 
-      <View style={{ padding: 16, gap: 14, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
+      <View style={wide ? { padding: 40, gap: 14, maxWidth: 640, width: '100%', margin: 'auto', flex: 1 } : { padding: 16, gap: 14, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         {(step === 'mobile' || (step === 'otp' && !otp)) && (
           <Card title="Sign in or create an account">
             <Field label="Mobile number" value={mobile} onChangeText={(t) => setMobile(t.replace(/\D/g, '').slice(0, 10))} inputMode="tel" placeholder="10-digit number" autoFocus maxLength={10} onSubmit={send} />
