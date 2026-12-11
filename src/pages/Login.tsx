@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { GROUPS, ROLES } from '../data/catalog';
+import { ROLES, STAFF } from '../data/catalog';
 import { maskMobile } from '../logic';
 import { useApp } from '../store';
 import { toast } from '../ui/feedback';
-import { Btn, Card, Field, Icon, Txt, View } from '../ui/kit';
+import { Btn, Card, Chips, Field, Icon, Txt, View } from '../ui/kit';
 import { useColors } from '../ui/theme';
 
 type Step = 'mobile' | 'otp' | 'profile';
+const ALL = [...ROLES, ...STAFF];
 
 export default function Login() {
   const c = useColors();
@@ -84,28 +85,10 @@ export default function Login() {
             <Card title="Tell us about you">
               <Field label="Your name" value={name} onChangeText={setName} placeholder="Full name" autoFocus />
             </Card>
-            <Txt size={18} w={800}>What do you do?</Txt>
-            {/* Staff roles (admin, executive) are not self-serve: they are given by an admin. */}
-            {GROUPS.filter((g) => g !== 'eVaahan staff').map((g) => (
-              <View key={g} style={{ gap: 8 }}>
-                <Txt w={700} color={c.mute} size={13}>{g}</Txt>
-                {ROLES.filter((r) => r.group === g).map((r) => {
-                  const on = r.id === role;
-                  return (
-                    <button
-                      key={r.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      onClick={() => setRole(r.id)}
-                      style={{ all: 'unset', cursor: 'pointer', display: 'flex', flexDirection: 'column', boxSizing: 'border-box', border: `${on ? 2 : 1}px solid ${on ? c.br : c.line}`, borderRadius: 14, padding: on ? 11 : 12, background: on ? c.sf : c.bg }}>
-                      <Txt w={700}>{r.name}</Txt>
-                      <Txt size={13} color={c.mute}>{r.desc}</Txt>
-                    </button>
-                  );
-                })}
-              </View>
-            ))}
+            <Card title="What do you do?">
+              <Chips wrap items={ALL.map((r) => r.name)} value={ALL.find((r) => r.id === role)?.name ?? ''} onChange={(n) => setRole(ALL.find((r) => r.name === n)?.id ?? 'owner')} />
+              <Txt size={13} color={c.mute}>{ALL.find((r) => r.id === role)?.desc}</Txt>
+            </Card>
             {ErrLine}
             <Btn label="Create account" kind="pri" onPress={finish} disabled={name.trim().length < 2 || busy} />
           </>
