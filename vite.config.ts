@@ -7,6 +7,6 @@ const proxy = { '/api': { target: API, changeOrigin: true } };
 
 export default defineConfig({
   plugins: [react()],
-  server: { host: 'localhost', port: 5173, proxy },
-  preview: { port: 4173, proxy },
+  server: { host: 'localhost', port: 5173, proxy, allowedHosts: ['.loca.lt'] },
+  preview: { port: 4173, proxy, allowedHosts: ['.loca.lt'] },
 });
