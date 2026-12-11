@@ -50,8 +50,7 @@ export default function Login() {
   return (
     <View style={wide ? { flexDirection: 'row', minHeight: '100dvh' } : { paddingBottom: 40 }}>
       <View style={wide ? { background: c.br, padding: 56, gap: 14, justifyContent: 'center', width: '42%', position: 'sticky', top: 0, height: '100dvh' } : { background: c.br, padding: '28px 20px', gap: 10 }}>
-        <img src="/icon.png" alt="" width={64} height={64} style={{ borderRadius: 16, background: '#fff' }} />
-        <Txt size={34} w={800} color="#fff">eVaahan</Txt>
+        <img src="/logo.png" alt="eVaahan, powered by Leantra Solutions Private Limited" width={170} height={72} style={{ borderRadius: 14, background: '#fff', padding: '8px 12px', objectFit: 'contain', boxSizing: 'content-box', alignSelf: 'flex-start' }} />
         <Txt color="#ffffffdd">Every vehicle need in one app: wallet, service, parts, FASTag, roadside help and more.</Txt>
       </View>
 

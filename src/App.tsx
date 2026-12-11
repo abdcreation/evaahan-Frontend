@@ -137,8 +137,7 @@ function SideNav({ tabs, name, role }: { tabs: [string, string, IconName, boolea
   return (
     <aside style={{ position: 'fixed', top: 0, left: 0, bottom: 0, width: 232, display: 'flex', flexDirection: 'column', gap: 4, padding: 16, background: c.bg, borderRight: `1px solid ${c.line}`, zIndex: 10, overflowY: 'auto' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: '4px 4px 16px' }}>
-        <img src="/icon.png" alt="" width={36} height={36} style={{ borderRadius: 10 }} />
-        <Txt size={20} w={800}>eVaahan</Txt>
+        <img src="/logo.png" alt="eVaahan" width={150} height={64} style={{ objectFit: 'contain', objectPosition: 'left center', borderRadius: 8, background: '#fff' }} />
       </View>
       {tabs.map(([to, label, icon]) => (
         <NavLink key={to} to={to} end={to === '/'} style={{ textDecoration: 'none' }}>
