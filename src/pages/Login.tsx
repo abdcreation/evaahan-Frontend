@@ -49,9 +49,9 @@ export default function Login() {
 
   return (
     <View style={wide ? { flexDirection: 'row', minHeight: '100dvh' } : { paddingBottom: 40 }}>
-      <View style={wide ? { background: c.br, padding: 56, gap: 14, justifyContent: 'center', width: '42%', position: 'sticky', top: 0, height: '100dvh' } : { background: c.br, padding: '28px 20px', gap: 10 }}>
+      <View className="login-brand" style={wide ? { padding: 48, gap: 14, width: '42%', position: 'sticky', top: 0, height: '100dvh' } : { padding: '24px 20px', gap: 10 }}>
         <img src="/logo.png" alt="eVaahan, powered by Leantra Solutions Private Limited" width={170} height={72} style={{ borderRadius: 14, background: '#fff', padding: '8px 12px', objectFit: 'contain', boxSizing: 'content-box', alignSelf: 'flex-start' }} />
-        <Txt color="#ffffffdd">Every vehicle need in one app: wallet, service, parts, FASTag, roadside help and more.</Txt>
+        <Txt color="#fff" w={700} style={{ textShadow: '0 1px 6px #052a63' }}>Every vehicle need in one app: wallet, service, parts, FASTag, roadside help and more.</Txt>
       </View>
 
       <View style={wide ? { padding: 40, gap: 14, maxWidth: 640, width: '100%', margin: 'auto', flex: 1 } : { padding: 16, gap: 14, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
