@@ -6,9 +6,11 @@ import { toast } from '../ui/feedback';
 import { Btn, Card, Chips, Field, Icon, Txt, View } from '../ui/kit';
 import { useWide } from '../ui/responsive';
 import { useColors } from '../ui/theme';
+import { Intro } from '../ui/Intro';
 
 type Step = 'mobile' | 'otp' | 'profile';
 const ALL = [...ROLES, ...STAFF];
+let introSeen = false; // once per app start, not again after signing out
 
 export default function Login() {
   const c = useColors();
@@ -47,14 +49,25 @@ export default function Login() {
     if (err) fail(err);
   };
 
+  // 'play': intro only; 'leave': intro fading while sign-in slides in; 'done': sign-in only
+  const [intro, setIntro] = useState<'play' | 'leave' | 'done'>(introSeen ? 'done' : 'play');
+  const [animate] = useState(!introSeen);
+  const overlay = intro === 'done' ? null : (
+    <Intro onLeave={() => { introSeen = true; setIntro('leave'); }} onDone={() => setIntro('done')} />
+  );
+  // The form is mounted only after the intro, so its autofocus does not open the keyboard behind it.
+  if (intro === 'play') return overlay;
+
   return (
-    <View style={wide ? { flexDirection: 'row', minHeight: '100dvh' } : { paddingBottom: 40 }}>
-      <View style={wide ? { background: c.br, padding: 56, gap: 14, justifyContent: 'center', width: '42%', position: 'sticky', top: 0, height: '100dvh' } : { background: c.br, padding: '28px 20px', gap: 10 }}>
+    <>
+    {overlay}
+    <View className={animate ? 'login-enter' : undefined} style={wide ? { flexDirection: 'row', minHeight: '100dvh' } : { paddingBottom: 40 }}>
+      <View className="login-brand" style={wide ? { background: c.br, padding: 56, gap: 14, justifyContent: 'center', width: '42%', position: 'sticky', top: 0, height: '100dvh' } : { background: c.br, padding: '28px 20px', gap: 10 }}>
         <img src="/logo.png" alt="eVaahan, powered by Leantra Solutions Private Limited" width={170} height={72} style={{ borderRadius: 14, background: '#fff', padding: '8px 12px', objectFit: 'contain', boxSizing: 'content-box', alignSelf: 'flex-start' }} />
         <Txt color="#ffffffdd">Every vehicle need in one app: wallet, service, parts, FASTag, roadside help and more.</Txt>
       </View>
 
-      <View style={wide ? { padding: 40, gap: 14, maxWidth: 640, width: '100%', margin: 'auto', flex: 1 } : { padding: 16, gap: 14, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
+      <View className="login-form" style={wide ? { padding: 40,gap: 14, maxWidth: 640, width: '100%', margin: 'auto', flex: 1 } : { padding: 16, gap: 14, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         {(step === 'mobile' || (step === 'otp' && !otp)) && (
           <Card title="Sign in or create an account">
             <Field label="Mobile number" value={mobile} onChangeText={(t) => setMobile(t.replace(/\D/g, '').slice(0, 10))} inputMode="tel" placeholder="10-digit number" autoFocus maxLength={10} onSubmit={send} />
@@ -97,5 +110,6 @@ export default function Login() {
         <Txt size={12} color={c.mute} style={{ textAlign: 'center' }}>Sample data for testing. Payments are simulated; no real money moves.</Txt>
       </View>
     </View>
+    </>
   );
 }
