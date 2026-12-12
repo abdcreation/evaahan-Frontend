@@ -8,7 +8,7 @@ button { font-family: inherit; }
 input, textarea { font-family: inherit; }
 button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #1677e8; outline-offset: 2px; }
 
-/* Opening animation on the sign-in page (src/ui/Intro.tsx). White, to match the picture's background. */
+/* Opening animation of the IRA assistant (src/ui/Intro.tsx). White, to match the picture's background. */
 .intro { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; overflow: hidden; background: #fff; color: #0b1b33; cursor: pointer; transition: opacity .7s ease, transform .7s ease; }
 .intro.leave { opacity: 0; transform: scale(1.08); pointer-events: none; }
 .intro-text { text-align: center; padding: clamp(24px, 6dvh, 56px) 20px 0; z-index: 2; }
@@ -34,10 +34,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .intro.ready .intro-bar i { animation: intro-fill linear forwards; }
 .intro:not(.ready) .intro-text { visibility: hidden; }
 
-/* sign-in page sliding in after the intro */
-.login-enter > .login-brand { animation: slide-in .7s cubic-bezier(.2, .8, .2, 1) both; }
-.login-enter > .login-form > * { animation: rise-in .6s ease .2s both; }
-.login-enter > .login-form > *:nth-child(2) { animation-delay: .35s; }
+/* IRA chat sliding in after the intro */
+.ira-enter > .ira-composer { animation: rise-in .7s cubic-bezier(.2, .8, .2, 1) both; }
+.ira-enter > .ira-msgs > * { animation: slide-in .6s ease .2s both; }
+.ira-enter > .ira-msgs > *:nth-child(2) { animation-delay: .35s; }
 
 @keyframes ira-rise { from { opacity: 0; transform: translateY(18%) scale(.92); } to { opacity: 1; transform: none; } }
 @keyframes ira-float { 0%, 100% { transform: none; } 50% { transform: scale(1.015); transform-origin: bottom; } }
@@ -48,6 +48,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 
 @media (prefers-reduced-motion: reduce) {
   .intro.ready .intro-stage img { animation: none; opacity: 1; }
-  .intro.ready .intro-ring, .intro.ready .intro-hi, .intro.ready .intro-sub, .login-enter > .login-brand, .login-enter > .login-form > * { animation: none; }
+  .intro.ready .intro-ring, .intro.ready .intro-hi, .intro.ready .intro-sub, .ira-enter > .ira-composer, .ira-enter > .ira-msgs > * { animation: none; }
   .intro.leave { transform: none; }
 }

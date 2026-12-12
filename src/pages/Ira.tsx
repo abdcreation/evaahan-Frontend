@@ -7,6 +7,7 @@ import { dueText, health, inr, schedule } from '../logic';
 import { useApp, useMe, type Account, type IraMsg } from '../store';
 import { Btn, Chips, Txt, View } from '../ui/kit';
 import { useColors } from '../ui/theme';
+import { Intro } from '../ui/Intro';
 
 function answer(q: string, a: Account): IraMsg {
   const t = q.toLowerCase();
@@ -55,9 +56,13 @@ export default function Ira() {
     pushIra([{ who: 'me', text: text.trim() }, answer(text, me)]);
     setQ('');
   };
+  // plays each time IRA is opened; 'leave' fades it out while the chat slides in
+  const [intro, setIntro] = useState<'play' | 'leave' | 'done'>('play');
   return (
-    <View style={{ minHeight: 'calc(100vh - 53px)' }}>
-      <View style={{ flex: 1, padding: 16, gap: 10 }}>
+    <>
+    {intro !== 'done' && <Intro onLeave={() => setIntro('leave')} onDone={() => setIntro('done')} />}
+    <View className={intro === 'play' ? undefined : 'ira-enter'} style={{ minHeight: 'calc(100vh - 53px)' }}>
+      <View className="ira-msgs" style={{ flex: 1, padding: 16, gap: 10 }}>
         {msgs.map((m, i) => (
           <View key={i} style={{ alignSelf: m.who === 'me' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: m.who === 'me' ? c.br : c.sf, borderRadius: 16, padding: 12, gap: 8 }}>
             <Txt color={m.who === 'me' ? '#fff' : c.ink}>{m.text}</Txt>
@@ -66,7 +71,7 @@ export default function Ira() {
         ))}
         <div ref={end} />
       </View>
-      <View style={{ position: 'sticky', bottom: 0, background: c.bg, padding: 12, gap: 8, borderTop: `1px solid ${c.line}` }}>
+      <View className="ira-composer" style={{ position: 'sticky', bottom: 0, background: c.bg, padding: 12, gap: 8, borderTop: `1px solid ${c.line}` }}>
         <Chips items={SUGGEST} value="" onChange={ask} />
         <form onSubmit={(e) => { e.preventDefault(); ask(q); }} style={{ display: 'flex', gap: 8 }}>
           <input
@@ -80,5 +85,6 @@ export default function Ira() {
         </form>
       </View>
     </View>
+    </>
   );
 }
