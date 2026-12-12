@@ -51,3 +51,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
   .intro.ready .intro-ring, .intro.ready .intro-hi, .intro.ready .intro-sub, .ira-enter > .ira-composer, .ira-enter > .ira-msgs > * { animation: none; }
   .intro.leave { transform: none; }
 }
+
+/* IRA microphone while it is listening */
+.mic-on { animation: mic-pulse 1.2s ease-out infinite; }
+@keyframes mic-pulse { from { box-shadow: 0 0 0 0 #e5484d88; } to { box-shadow: 0 0 0 12px #e5484d00; } }
+@media (prefers-reduced-motion: reduce) { .mic-on { animation: none; } }
