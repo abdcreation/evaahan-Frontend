@@ -79,24 +79,26 @@ export default function Ira() {
       <View className="ira-composer" style={{ position: 'sticky', bottom: 0, background: c.bg, padding: 12, gap: 8, borderTop: `1px solid ${c.line}` }}>
         <Chips items={SUGGEST} value="" onChange={(t) => ask(t)} />
         <form onSubmit={(e) => { e.preventDefault(); ask(q); }} style={{ display: 'flex', gap: 8 }}>
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={mic.listening ? 'Listening…' : 'Ask IRA…'}
-            aria-label="Message to IRA"
-            style={{ flex: 1, minWidth: 0, border: `1px solid ${c.line}`, borderRadius: 12, minHeight: 46, padding: '0 14px', font: 'inherit', fontWeight: 500, fontSize: 16, color: c.ink, background: c.bg }}
-          />
-          <button
-            type="button"
-            onClick={mic.toggle}
-            aria-label={mic.listening ? 'Stop listening' : 'Speak to IRA'}
-            aria-pressed={mic.listening}
-            title={mic.listening ? 'Stop listening' : 'Speak to IRA'}
-            className={mic.listening ? 'mic-on' : undefined}
-            style={{ width: 46, minHeight: 46, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12, border: `1px solid ${mic.listening ? c.sos : c.line}`, background: mic.listening ? c.sos : c.sf, cursor: 'pointer' }}
-          >
-            <Icon name="mic" size={20} color={mic.listening ? '#fff' : c.br2} />
-          </button>
+          <div style={{ position: 'relative', flex: 1, minWidth: 0, display: 'flex' }}>
+            <button
+              type="button"
+              onClick={mic.toggle}
+              aria-label={mic.listening ? 'Stop listening' : 'Speak to IRA'}
+              aria-pressed={mic.listening}
+              title={mic.listening ? 'Stop listening' : 'Speak to IRA'}
+              className={mic.listening ? 'mic-on' : undefined}
+              style={{ position: 'absolute', left: 5, top: 5, bottom: 5, width: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, border: 'none', borderRadius: 9, background: mic.listening ? c.sos : c.sf, cursor: 'pointer' }}
+            >
+              <Icon name="mic" size={20} color={mic.listening ? '#fff' : c.br2} />
+            </button>
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={mic.listening ? 'Listening…' : 'Ask IRA…'}
+              aria-label="Message to IRA"
+              style={{ flex: 1, minWidth: 0, width: '100%', border: `1px solid ${c.line}`, borderRadius: 12, minHeight: 48, padding: '0 14px 0 52px', font: 'inherit', fontWeight: 500, fontSize: 16, color: c.ink, background: c.bg }}
+            />
+          </div>
           <Btn label="Send" kind="pri" icon="send" onPress={() => ask(q)} />
         </form>
       </View>
