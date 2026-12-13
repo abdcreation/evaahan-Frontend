@@ -3,6 +3,7 @@ import { RSA_STEPS, RSTEPS, roleName } from '../data/catalog';
 import { health, inr } from '../logic';
 import { useApp, useMe } from '../store';
 import { Badge, Btn, Card, Icon, Item, Row, Screen, Txt, View, type IconName } from '../ui/kit';
+import LocateBar from '../ui/LocateBar';
 import { useColors } from '../ui/theme';
 
 const MODULES: [string, IconName, string][] = [
@@ -38,6 +39,7 @@ export default function Home() {
 
   return (
     <Screen title={`Hello, ${me.name.split(' ')[0]}`} sub={`${roleName(me.role)} · ${me.area}`} right={<Btn label="SOS" kind="sos" icon="sos" onPress={() => go('/sos')} />}>
+      <LocateBar kind="plain" />
       <Card tone="br">
         <Txt color="#ffffffcc" w={600}>Wallet balance</Txt>
         <Txt size={32} w={800} color="#fff">{inr(me.bal)}</Txt>
