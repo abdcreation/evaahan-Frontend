@@ -2,12 +2,13 @@
 // Places and area names come from Photon (photon.komoot.io), a free search over OpenStreetMap data.
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { get } from './api';
 import { useApp } from './store';
 
 const PHOTON = 'https://photon.komoot.io';
 
 export type Spot = { lat: number; lng: number; accuracy: number; area: string; owner: string };
-export type Place = { id: string; name: string; address: string; lat: number; lng: number; km: number };
+export type Place = { id: string; name: string; address: string; lat: number; lng: number; km: number; rating: number | null; ratings: number; openNow: boolean | null };
 
 type State = {
   spot: Spot | null;
@@ -35,12 +36,12 @@ async function areaName(lat: number, lng: number) {
 
 export const useSpot = create<State>()(
   persist(
-    (set, get) => ({
+    (set, state) => ({
       spot: null,
       finding: false,
       problem: '',
       locate: () => {
-        if (get().finding) return;
+        if (state().finding) return;
         if (!navigator.geolocation) return set({ problem: 'This browser cannot share a location here.' });
         set({ finding: true, problem: '' });
         navigator.geolocation.getCurrentPosition(
@@ -95,8 +96,7 @@ function distance(aLat: number, aLng: number, bLat: number, bLng: number) {
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
-/** The closest places of one category, nearest first. */
-export async function placesNear(key: string, label: string, { lat, lng }: Spot, signal: AbortSignal): Promise<Place[]> {
+async function openPlaces(key: string, label: string, { lat, lng }: Spot, signal: AbortSignal): Promise<Place[]> {
   const at = `lat=${lat}&lon=${lng}`;
   let features: any[] = [];
   if (TAGS[key]) features = await photon(`/reverse?${at}&radius=50&limit=8&` + TAGS[key].map((t) => `osm_tag=${t}`).join('&'), signal);
@@ -110,9 +110,40 @@ export async function placesNear(key: string, label: string, { lat, lng }: Spot,
         name: p.name || label,
         address: [...new Set([p.street, p.district || p.locality, p.city])].filter(Boolean).join(', '),
         lat: y, lng: x, km: distance(lat, lng, y, x),
+        rating: null, ratings: 0, openNow: null,
       };
     })
     .filter((p) => p.km <= 50)
     .sort((a, b) => a.km - b.km)
     .slice(0, 6);
 }
+
+// A rating counts for more the more people gave it; each kilometre and being closed count against.
+const score = (p: Place) => (p.ratings * (p.rating ?? 0) + 20 * 3.5) / (p.ratings + 20) - 0.08 * p.km - (p.openNow === false ? 0.5 : 0);
+
+export type Found = { places: Place[]; source: 'google' | 'osm'; note: string };
+
+/**
+ * Places of one category, best first. With a Google key on the server they carry Google ratings and are
+ * ranked by rating and distance; otherwise they come from OpenStreetMap, nearest first.
+ */
+export async function placesNear(key: string, label: string, spot: Spot, signal: AbortSignal): Promise<Found> {
+  let note = '';
+  try {
+    const res = await get<{ google: boolean; places: Omit<Place, 'km'>[] }>(`/places/nearby?category=${key}&lat=${spot.lat}&lng=${spot.lng}`);
+    if (res.google) {
+      const places = res.places
+        .map((p) => ({ ...p, km: distance(spot.lat, spot.lng, p.lat, p.lng) }))
+        .filter((p) => p.km <= 50)
+        .sort((a, b) => score(b) - score(a))
+        .slice(0, 6);
+      return { places, source: 'google', note };
+    }
+  } catch {
+    note = 'Google ratings are not available right now.';
+  }
+  return { places: await openPlaces(key, label, spot, signal), source: 'osm', note };
+}
+
+export type Review = { author: string; rating: number | null; when: string; text: string };
+export const reviewsOf = (id: string) => get<Review[]>(`/places/${encodeURIComponent(id)}/reviews`);
