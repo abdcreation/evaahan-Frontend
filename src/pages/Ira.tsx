@@ -3,7 +3,7 @@
 // an SOS is offered as a button the user must click.
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { answer } from '../ira/knowledge';
+import { askIra } from '../ira/ask';
 import { useApp, useMe, type IraMsg } from '../store';
 import { Btn, Chips, Icon, Txt, View } from '../ui/kit';
 import { useColors } from '../ui/theme';
@@ -22,12 +22,16 @@ export default function Ira() {
   const msgs: IraMsg[] = me.ira.length ? me.ira : [{ who: 'ira', text: `Hi ${me.name.split(' ')[0]}, I am IRA. Ask me anything about eVaahan, your vehicles, wallet or documents.` }];
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth' }); }, [msgs.length]);
 
-  const ask = (text: string, aloud = false) => {
-    if (!text.trim()) return;
+  const [thinking, setThinking] = useState(false);
+  const ask = async (text: string, aloud = false) => {
+    if (!text.trim() || thinking) return;
     const { jobs, orders, sos } = useApp.getState();
-    const reply = answer(text, { me, jobs, orders, sos });
-    pushIra([{ who: 'me', text: text.trim() }, reply]);
+    pushIra([{ who: 'me', text: text.trim() }]);
     setQ('');
+    setThinking(true);
+    const reply = await askIra(text.trim(), { me, jobs, orders, sos }, me.ira);
+    setThinking(false);
+    pushIra([reply]);
     if (aloud) speak(reply.text);
   };
   // What is said shows in the box as you speak, then is sent; spoken questions get spoken answers.
@@ -45,6 +49,7 @@ export default function Ira() {
             {!!m.action && <Btn label={m.action.label} small kind="pri" onPress={() => go(m.action!.route)} />}
           </View>
         ))}
+        {thinking && <View style={{ alignSelf: 'flex-start', background: c.sf, borderRadius: 16, padding: 12 }}><Txt color={c.mute}>IRA is typing…</Txt></View>}
         <div ref={end} />
       </View>
       <View className="ira-composer" style={{ position: 'sticky', bottom: 0, background: c.bg, padding: 12, gap: 8, borderTop: `1px solid ${c.line}` }}>

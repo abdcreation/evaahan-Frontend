@@ -179,6 +179,26 @@ function price(q: string): IraMsg | null {
   return null;
 }
 
+/** Safety questions are answered at once from the built-in text, without waiting for any server. */
+export const isEmergency = (q: string) => rank(q)[0]?.t.id === 'emergency';
+
+/** The facts about this user that the AI needs. No mobile number is included. */
+export function accountNotes({ me, jobs, orders, sos }: Ctx) {
+  const open = sos.find((x) => x.step < 4);
+  return [
+    `First name ${me.name.split(' ')[0]}. Role ${roleName(me.role)}. Area ${me.area}. Wallet ${inr(me.bal)}. Roadside plan ${me.rsaPlan || 'none'}.`,
+    'Vehicles: ' + (me.veh.map((v) => `${v.reg} ${v.model}, health ${health(v)}/100, due: ${schedule(v).filter((x) => x.st !== 'OK').slice(0, 4).map((x) => `${x.n} ${dueText(x)}`).join(', ') || 'nothing'}`).join(' | ') || 'none'),
+    'FASTag: ' + (me.tags.map((t) => `${t.reg} ${inr(t.bal)}`).join(', ') || 'none'),
+    'Unpaid challans: ' + (me.challans.filter((x) => x.st === 'Pending').map((x) => `${x.o} ${x.reg} ${inr(x.a)}`).join(', ') || 'none'),
+    'Documents needing attention: ' + (me.docs.filter((d) => d.st !== 'ok').map((d) => `${d.n} ${d.v} ${d.exp}`).join(', ') || 'none'),
+    'Recent transactions: ' + (me.tx.slice(0, 5).map((t) => `${t.date} ${t.label} ${signed(t.amt)}`).join(', ') || 'none'),
+    'Service requests: ' + (jobs.slice(0, 4).map((j) => `${j.task} ${j.v} ${RSTEPS[j.step]}`).join(', ') || 'none'),
+    'Orders: ' + (orders.slice(0, 4).map((o) => `${o.n} ${o.cancelled ? 'Cancelled' : OSTEPS[o.mode][o.step]}`).join(', ') || 'none'),
+    'Open roadside request: ' + (open ? `${open.service} ${RSA_STEPS[open.step]}` : 'none'),
+  ].join('\n').slice(0, 4000);
+}
+
+/** The built-in answer: used for emergencies and whenever the AI is not available. */
 export function answer(q: string, ctx: Ctx): IraMsg {
   const priced = price(q);
   if (priced) return priced;
