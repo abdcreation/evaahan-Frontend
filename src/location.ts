@@ -146,4 +146,5 @@ export async function placesNear(key: string, label: string, spot: Spot, signal:
 }
 
 export type Review = { author: string; rating: number | null; when: string; text: string };
-export const reviewsOf = (id: string) => get<Review[]>(`/places/${encodeURIComponent(id)}/reviews`);
+export type Details = { phone: string; hours: string[]; reviews: Review[] };
+export const detailsOf = (id: string) => get<Details>(`/places/${encodeURIComponent(id)}/details`);

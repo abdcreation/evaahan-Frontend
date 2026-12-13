@@ -30,12 +30,14 @@ export default function Nearby() {
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [goingTo, setGoingTo] = useState<Place | null>(null);
+  const [listing, setListing] = useState<Place | null>(null); // a place looked up on Google's map for its rating
   const map = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setFound(null);
     setFailed(false);
     setGoingTo(null);
+    setListing(null);
     if (!here || mine) return;
     const stop = new AbortController();
     placesNear(key, name, here, stop.signal).then(
@@ -46,7 +48,13 @@ export default function Nearby() {
   }, [here?.lat, here?.lng, key, mine, attempt]);
 
   const q = mine ? pos(here) : here ? name : `${name} near ${me.area}`;
-  const src = goingTo && here ? route(pos(here), pos(goingTo)) : embed(q, here ? pos(here) : '', mine ? 16 : 14);
+  // Searching a place by name and address makes Google show its star rating when it finds exactly one match.
+  const src = goingTo && here
+    ? route(pos(here), pos(goingTo))
+    : listing
+      ? embed([listing.name, listing.address].filter(Boolean).join(', '), '', 16)
+      : embed(q, here ? pos(here) : '', mine ? 16 : 14);
+  const showMap = () => map.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   const places = found?.places;
   const google = found?.source === 'google';
   const nearest = places?.length ? Math.min(...places.map((p) => p.km)) : 0;
@@ -91,8 +99,14 @@ export default function Nearby() {
                 google={google}
                 badge={i === 0 ? (google ? 'Recommended' : 'Nearest') : google && p.km === nearest ? 'Nearest' : undefined}
                 onDirections={() => {
+                  setListing(null);
                   setGoingTo(p);
-                  map.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  showMap();
+                }}
+                onRating={() => {
+                  setGoingTo(null);
+                  setListing(p);
+                  showMap();
                 }}
               />
             </View>
@@ -102,7 +116,7 @@ export default function Nearby() {
       )}
 
       <div ref={map}>
-        <Card title={goingTo ? `Directions to ${goingTo.name}` : mine ? 'You are here' : here ? `${name} around you` : 'Map'}>
+        <Card title={goingTo ? `Directions to ${goingTo.name}` : listing ? `${listing.name} on Google` : mine ? 'You are here' : here ? `${name} around you` : 'Map'}>
           {goingTo && <Txt size={13}>{`Driving route from your position. ${howFar(goingTo.km)} in a straight line; the map shows the road time.`}</Txt>}
           <div style={{ width: '100%', height: 'min(55vh, 420px)', borderRadius: 12, overflow: 'hidden', border: '1px solid rgba(128,128,128,.35)' }}>
             <iframe
@@ -117,7 +131,9 @@ export default function Nearby() {
               referrerPolicy="no-referrer-when-downgrade"
             />
           </div>
+          {listing && <Txt size={13}>The star rating appears on the map when Google finds exactly this place. If you see several pins, Google has more than one match.</Txt>}
           {goingTo && <Btn label="Close directions" kind="ghost" small onPress={() => setGoingTo(null)} />}
+          {listing && <Btn label="Close listing" kind="ghost" small onPress={() => setListing(null)} />}
         </Card>
       </div>
     </Screen>
